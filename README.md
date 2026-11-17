@@ -148,7 +148,7 @@ working. All of it stays in your Mac's settings, and you can turn Nosy off for t
 
 <img src="docs/gifs/settings.gif" alt="The settings window" width="620" align="right">
 
-Click the ✦ in the menu bar → **Settings…**
+Click the gear in the open notch, or the ✦ in the menu bar → **Settings…**
 
 - **Agents** – connect Claude Code, Codex and Cursor
 - **Nosy** – Nosy on or off, energy / levels / streaks, colour and wardrobe
