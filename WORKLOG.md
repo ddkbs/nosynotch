@@ -1,5 +1,11 @@
 # WORKLOG
 
+## 2026-11-17 (Settings aus der Notch)
+- Historie wieder wie vor dem Umschreiben (ehames bleibt Co-Autor bei #5/#7/#8), `main`, Branch und Tag `v0.4.0` force-gepusht, Tag-Build abgebrochen.
+- Zahnrad oben rechts im Header der aufgeklappten Notch öffnet die Settings (`NotchIconButton`, `model.onOpenSettings`). Nur bei `.expanded`, damit die kleine Notch unverändert bleibt. README angepasst.
+- Geprüft: Offscreen-Render im Fake-Home (Szenen `clock`, `progress`), echte Settings unverändert.
+- **Nicht getestet:** echter Klick auf der Notch. **Offen:** nur lokal committet, nicht gepusht; GIFs zeigen das Zahnrad noch nicht.
+
 ## 2026-11-13 (Release v0.4.0)
 - Branch `feat/idle-clock-node-download` per Fast-Forward nach `main`, Version 0.4.0 (statt 0.3.1, weil Uhr, Next Prompt, Fortschritt und Ports neue Features sind), Tag `v0.4.0` gepusht. CI grün, GitHub-Release mit Universal-Binary da. Issues #1 #2 #4 #6 #9 per „Fixes #n“ automatisch geschlossen; PRs #5 #7 #8 #10 ohne Kommentar geschlossen (Davids Wunsch).
 - Vorher lokal: Universal-Release-Build + Smoke-Test im Fake-Home auf Port 7899 (Health, Event, Quit), echte Settings unverändert.
