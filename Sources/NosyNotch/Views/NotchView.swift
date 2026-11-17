@@ -288,6 +288,11 @@ struct NotchView: View {
                 }
             }
             .frame(width: Self.wingContent, alignment: .center)
+
+            if model.presentation == .expanded {
+                NotchIconButton(systemName: "gearshape.fill", help: "Settings") { model.openSettings() }
+                    .transition(.scale(scale: 0.2).combined(with: .opacity))
+            }
         }
         .padding(.horizontal, 4)
     }
@@ -847,6 +852,30 @@ struct NotchButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
+/// A round icon button for the header strip (the gear to the settings).
+struct NotchIconButton: View {
+    let systemName: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white.opacity(hovering ? 0.95 : 0.5))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(.white.opacity(hovering ? 0.16 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
 
