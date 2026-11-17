@@ -242,6 +242,13 @@ final class NotchViewModel: ObservableObject {
         }
     }
 
+    /// The gear in the open notch.
+    var onOpenSettings: (() -> Void)?
+
+    func openSettings() {
+        onOpenSettings?()
+    }
+
     func dismissNotice() {
         noticeWork?.cancel()
         notice = nil

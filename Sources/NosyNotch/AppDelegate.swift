@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             default: break
             }
         }
+        model.onOpenSettings = { [weak self] in self?.settings.show() }
         model.calendar.onNotice = { [weak self] in self?.model.showNotice($0) }
         model.calendar.start()
         power.onNotice = { [weak self] in self?.model.showNotice($0) }
