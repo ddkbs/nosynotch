@@ -69,20 +69,36 @@ private struct NosyPose: View {
     let color: NosyColor
     let t: TimeInterval
 
+    /// The dance moves while music plays (nil otherwise).
+    private var dance: NosyDance? { mood == .grooving ? NosyDance(t: t, hanging: hanging) : nil }
+
     var body: some View {
+        let dance = self.dance
+        // Never fully edge-on in a pirouette – a zero scale is a singular transform.
+        let spin = dance.map { $0.spin < 0 ? min(-0.08, $0.spin) : max(0.08, $0.spin) } ?? 1
         ZStack {
-            legs
-            arms
-            antenna
-            torso
-            face
-            accessoryLayer
-            extras
+            ZStack {
+                legs
+                arms
+                antenna
+                torso
+                face
+                accessoryLayer
+                extras
+            }
+            .frame(width: 60, height: 76)
+            .scaleEffect(x: squash.width, y: squash.height, anchor: .bottom)
+            .scaleEffect(x: spin, y: 1)
+            .rotationEffect(.degrees(dance?.flip ?? 0), anchor: .center)
+            .rotationEffect(.degrees(tilt), anchor: hanging ? .top : .bottom)
+            .offset(x: jitter + (dance?.dx ?? 0), y: hop + (dance?.dy ?? 0))
+
+            if let dance, dance.notes {
+                NosyNotes(t: t, color: rim)
+                    .offset(y: -18 + (dance.dy))
+            }
         }
         .frame(width: 60, height: 76)
-        .scaleEffect(x: squash.width, y: squash.height, anchor: .bottom)
-        .rotationEffect(.degrees(tilt), anchor: hanging ? .top : .bottom)
-        .offset(x: jitter, y: hop)
     }
 
     // MARK: Motion
@@ -91,7 +107,6 @@ private struct NosyPose: View {
         switch mood {
         case .happy, .charging: return hanging ? -abs(sin(t * 7)) * 3 : -abs(sin(t * 6)) * 7
         case .waking: return -abs(sin(t * 5)) * 3
-        case .grooving: return sin(t * .pi * 4) * 1.6
         case .needsYou: return -abs(sin(t * 4)) * 2
         case .giggle: return sin(t * 18) * 0.8
         default: return 0
@@ -104,7 +119,7 @@ private struct NosyPose: View {
 
     private var tilt: Double {
         switch mood {
-        case .grooving: return sin(t * .pi * 2) * 5
+        case .grooving: return dance?.tilt ?? 0
         case .dizzy: return sin(t * 3) * 7
         case .giggle: return sin(t * 9) * 4
         default: return hanging ? sin(t * 1.6) * 4 : 0
@@ -113,6 +128,7 @@ private struct NosyPose: View {
 
     private var squash: CGSize {
         let breath = 1 + 0.018 * sin(t * 2.1)
+        if let dance { return dance.squash }
         switch mood {
         case .exhausted: return CGSize(width: 1.06, height: 0.9)
         case .sleeping: return CGSize(width: 1.02, height: 0.97 + 0.015 * sin(t * 1.2))
@@ -134,12 +150,14 @@ private struct NosyPose: View {
 
     private var legs: some View {
         let swing = hanging ? sin(t * 2.2) * 12 : 0
+        let dance = self.dance
         return ZStack {
             ForEach([-1.0, 1.0], id: \.self) { side in
+                let angle = dance.map { side < 0 ? $0.legs.left : $0.legs.right } ?? side * swing
                 Capsule().fill(fill)
                     .overlay(Capsule().stroke(rim.opacity(0.25), lineWidth: 0.7))
                     .frame(width: 12, height: 12)
-                    .rotationEffect(.degrees(side * swing), anchor: .top)
+                    .rotationEffect(.degrees(angle), anchor: .top)
                     .offset(x: side * 10, y: 30)
             }
         }
@@ -166,6 +184,7 @@ private struct NosyPose: View {
 
     /// Rotation of each arm around its shoulder: 0 = hanging down, 180 = straight up.
     private var armAngles: (Double, Double) {
+        if let dance { return dance.arms }
         if hanging {
             let pull = mood == .happy ? sin(t * 7) * 6 : 0
             return (172 + pull, -172 - pull)
@@ -182,7 +201,8 @@ private struct NosyPose: View {
     }
 
     private var antenna: some View {
-        let lean: Double = hanging ? 35 : (mood == .grooving ? sin(t * .pi * 4) * 10 : sin(t * 1.3) * 6)
+        let bob = (dance?.bob ?? 0) * (hanging ? 8 : 14)
+        let lean: Double = (hanging ? 35 : (mood == .grooving ? 0 : sin(t * 1.3) * 6)) + bob
         let glow = 0.6 + 0.4 * sin(t * 2.5)
         let sparkSize = 7 + CGFloat(min(level, 10)) * 0.5
         return ZStack(alignment: .top) {
