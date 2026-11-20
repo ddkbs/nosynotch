@@ -1,5 +1,12 @@
 # WORKLOG
 
+## 2026-11-20 (Bluetooth blockiert den Start nicht mehr)
+- `HeadphoneMonitor.start()` prüft jetzt `CBManager.authorization`: erlaubt → IOBluetooth registrieren; noch offen → Abfrage asynchron über `CBCentralManager`, Registrierung erst nach Zustimmung; abgelehnt → keine Kopfhörer-Hinweise.
+- Grund: `IOBluetoothDevice.register(forConnectNotifications:)` wartet auf dem Hauptthread, bis die TCC-Abfrage beantwortet ist → nach jeder neuen Ad-hoc-Signatur hing die ganze App.
+- `AppDelegate`: Event-Server startet vor den System-Monitoren (Hooks laufen auch, falls ein Systemdienst hängt).
+- Neu gebaut + in `~/.nosynotch/` installiert (inkl. Tanz-Animationen): `/health` nach 1 s `ok`, kein Semaphore-Wait im Hauptthread.
+- Offen: Kopfhörer-Hinweis mit echten AirPods nach neuer Zustimmung nicht getestet.
+
 ## 2026-11-20 (Nosy tanzt zur Musik)
 - `Nosy/NosyDance.swift`: 16-Takt-Routine bei 120 BPM (8 s) für Stimmung `.grooving`. Hängend: Bein-Kicks, einhändig hängen + winken, loslassen + Salto + wieder fangen, Knie-Wippen, Pirouette, großer Schwung. Stehend (Settings-Vorschau): Wippen, Seitschritte, Rückwärtssalto, Groove, Pirouette, Sprung. ♪♫ beim Salto/Sprung. Alles weich ein-/ausgeblendet; Pirouette nie ganz auf 0 skaliert (singuläre Matrix).
 - Entscheidung: feste 120 BPM statt echtem Takt – Spotify/Music liefern kein Tempo, Live-Spektrum ist opt-in.
