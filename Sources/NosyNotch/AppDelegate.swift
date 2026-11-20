@@ -88,9 +88,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.calendar.start()
         power.onNotice = { [weak self] in self?.model.showNotice($0) }
         power.start()
+        // Server first: the agent hooks must work even if a system service stalls below.
+        startServer()
         headphones.onNotice = { [weak self] in self?.model.showNotice($0) }
         headphones.start()
-        startServer()
         setUpStatusItem()
         Notifier.requestAuthorizationIfNeeded()
         usage.onContext = { [weak self] id, percent in self?.store.setContext(id, percent: percent) }
