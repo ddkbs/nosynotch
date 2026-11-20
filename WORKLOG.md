@@ -1,5 +1,11 @@
 # WORKLOG
 
+## 2026-11-20 (Codex .jsonl.zst + lokale Installation)
+- Neue Version bei David installiert: `build/Nosy Notch.app` nach `~/.nosynotch/` kopiert (alte als `Nosy Notch.app.bak` daneben), neu gestartet, `/health` ok.
+- Fix: Codex speichert Sessions als `.jsonl.zst` → Limits/Kontext (`UsageStore`) und Chat fanden sie nicht. Gemeinsamer Leser `SessionFile.swift` (auflösen `path`→`path.zst`, Tail, Entpacken per `zstd`), genutzt von Usage, Chat und Token-Zählung.
+- Geprüft per temporärem CLI-Aufruf (nicht committet): neueste Session gefunden, Limits 3 %/0 %, Kontext 35 %, Hook-Pfad ohne `.zst` aufgelöst. Fake-Home-Lauf der App schrieb keine Defaults → dafür ungeeignet.
+- **Achtung:** ohne Homebrew-`zstd` bleiben komprimierte Codex-Dateien weiter unsichtbar (für andere Nutzer evtl. Fallback/Hinweis nötig). Neue ad-hoc-Signatur → Bedienungshilfen-Recht für Reply neu setzen. Nichts gepusht.
+
 ## 2026-11-20 (Token-Übersicht)
 - Neue Zeile ganz oben in der aufgeklappten Notch: „Today 28M tokens“, Balken nach Agent geteilt (Claude orange, Codex blau), Anteil je Agent; Hover zeigt in / out / cache. Settings → Usage → „Show today's tokens“ (Standard an). `NosyNotch --tokens [YYYY-MM-DD]` gibt dasselbe im Terminal aus.
 - Quelle (`TokenUsage.swift`): Claude = `message.usage` aus `<config>/projects/**/*.jsonl` aller Config-Ordner, je Message-ID+requestId nur einmal (gleiche Usage steht pro Content-Block mehrfach drin). Codex = `total_token_usage` aus `token_count`, heute = letzter Stand − letzter Stand vor Mitternacht (robust gegen doppelte Events). Cache-Reads zählen mit, deshalb sind die Zahlen groß; Aufschlüsselung im Hover.
