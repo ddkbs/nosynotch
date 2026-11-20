@@ -46,6 +46,22 @@ if arguments.contains("--ports") {
     exit(0)
 }
 
+// `NosyNotch --tokens [YYYY-MM-DD]`: today's (or that day's) tokens per agent, as the notch counts them.
+if let index = arguments.firstIndex(of: "--tokens") {
+    let format = DateFormatter()
+    format.dateFormat = "yyyy-MM-dd"
+    let day = arguments.dropFirst(index + 1).first.flatMap { format.date(from: $0) }
+        .map { $0.addingTimeInterval(86_399) } ?? Date()
+    var scanner = TokenScanner()
+    let today = scanner.scan(now: day)
+    for agent in [Agent.claude, .codex] {
+        let t = today[agent] ?? TokenTally()
+        print("\(agent.name)\t\(TokenTally.short(t.total))\tin \(Int(t.input))  out \(Int(t.output))  "
+              + "cache read \(Int(t.cacheRead))  cache write \(Int(t.cacheWrite))")
+    }
+    exit(0)
+}
+
 // `NosyNotch --record-settings <out-dir>`: the settings window, page by page.
 if let index = arguments.firstIndex(of: "--record-settings") {
     let output = URL(fileURLWithPath: arguments.dropFirst(index + 1).first ?? "docs/frames", isDirectory: true)
