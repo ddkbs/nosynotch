@@ -165,6 +165,13 @@ With **Live equalizer** on (Settings → Music) there are five bigger, glowing b
 treble right, with automatic gain so quiet and loud songs both move. Until audio arrives (or without the macOS permission)
 they dance a bouncier made-up beat.
 
+<img src="gifs/dance.gif" alt="Nosy dancing" width="560">
+
+Hover while music plays and Nosy dances under the notch – an 8-second routine at 120 BPM: leg kicks, letting go with one
+hand to wave, letting go completely for a salto and catching the edge again, bouncing in the knees, a pirouette and a big
+swing. In the settings preview (standing) it bounces, side-steps, does a backflip and jumps. Headphones go on by
+themselves once unlocked.
+
 ## Back to music
 
 <img src="gifs/handoff.gif" alt="Back to music" width="560">

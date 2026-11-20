@@ -107,7 +107,8 @@ conversation with a reply field. Your reply is pasted into the session's app and
 background with `claude --resume` / `codex exec resume`.
 
 **When nothing's running**, Spotify or Apple Music takes over: cover on the left, equalizer on the right, a full player
-on hover. The agents always win – the music comes back as soon as they're done.
+on hover. The agents always win – the music comes back as soon as they're done. Hover while a song plays and Nosy dances
+under the notch: leg kicks, a one-handed wave, a salto and a pirouette, in time with a 120 BPM routine.
 
 ## Meet Nosy
 
