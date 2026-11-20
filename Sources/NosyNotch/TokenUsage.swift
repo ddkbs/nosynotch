@@ -165,18 +165,18 @@ struct TokenScanner {
                 .appendingPathComponent(String(format: "%02d", c.day ?? 0), isDirectory: true)
         }
         return Self.files(under: folders, modifiedSince: start, recursive: false)
-            .filter { $0.pathExtension == "jsonl" || $0.lastPathComponent.hasSuffix(".jsonl.zst") }
+            .filter(SessionFile.isSession)
     }
 
     private mutating func readCodex(_ url: URL, since start: Date) -> TokenTally {
         var state = files[url.path] ?? FileState()
         let text: String
-        if url.pathExtension == "zst" {
+        if SessionFile.isCompressed(url) {
             // Compressed files can't be read from the middle: read them whole when they grew.
             let size = Self.size(of: url)
-            guard size != state.size, let whole = Self.decompressZstd(url) else { return state.tally }
+            guard size != state.size, let data = SessionFile.decompress(url) else { return state.tally }
             state = FileState(size: size)
-            text = whole
+            text = String(decoding: data, as: UTF8.self)
         } else {
             guard let (chunk, newOffset, size) = Self.readNew(url, from: state.offset, knownSize: state.size) else {
                 return state.tally
@@ -247,22 +247,6 @@ struct TokenScanner {
         guard let end = data.lastIndex(of: UInt8(ascii: "\n")) else { return ("", start, size) }
         let complete = data[data.startIndex...end]
         return (String(decoding: complete, as: UTF8.self), start + UInt64(complete.count), size)
-    }
-
-    /// Newer Codex versions compress finished sessions. Uses `zstd` if it's installed (Homebrew), else skips them.
-    private static func decompressZstd(_ url: URL) -> String? {
-        guard let tool = ["/opt/homebrew/bin/zstd", "/usr/local/bin/zstd", "/usr/bin/zstd"]
-            .first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else { return nil }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: tool)
-        process.arguments = ["-dcq", url.path]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        do { try process.run() } catch { return nil }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return process.terminationStatus == 0 ? String(decoding: data, as: UTF8.self) : nil
     }
 
     // MARK: Values
