@@ -1,5 +1,13 @@
 # WORKLOG
 
+## 2026-11-20 (Token-Übersicht)
+- Neue Zeile ganz oben in der aufgeklappten Notch: „Today 28M tokens“, Balken nach Agent geteilt (Claude orange, Codex blau), Anteil je Agent; Hover zeigt in / out / cache. Settings → Usage → „Show today's tokens“ (Standard an). `NosyNotch --tokens [YYYY-MM-DD]` gibt dasselbe im Terminal aus.
+- Quelle (`TokenUsage.swift`): Claude = `message.usage` aus `<config>/projects/**/*.jsonl` aller Config-Ordner, je Message-ID+requestId nur einmal (gleiche Usage steht pro Content-Block mehrfach drin). Codex = `total_token_usage` aus `token_count`, heute = letzter Stand − letzter Stand vor Mitternacht (robust gegen doppelte Events). Cache-Reads zählen mit, deshalb sind die Zahlen groß; Aufschlüsselung im Hover.
+- Codex speichert Sessions inzwischen als `.jsonl.zst` → entpackt per `zstd` (Homebrew), ohne zstd werden diese Dateien übersprungen. Achtung: `UsageStore.newestCodexSession` filtert noch auf `.jsonl` und findet die komprimierten Dateien nicht (Limits/Kontext für Codex evtl. veraltet) – nicht angefasst.
+- Inkrementell: Dateien werden ab dem letzten Offset gelesen, nur Dateien mit mtime heute. Erster Scan ~3 s (Debug, 1,2 GB Transkripte) im Hintergrund, danach nur neue Zeilen.
+- Geprüft: Zahlen gegen unabhängige Python-Zählung (Claude heute, Codex 12.11. = 4 694 070 exakt), Offscreen-Render Szene `usage` + Settings-Seite im Fake-Home.
+- **Nicht getestet:** echte Notch/Hover, Tageswechsel im laufenden Betrieb. **Offen:** `usage.gif` / Website nicht neu aufgenommen; nichts gepusht.
+
 ## 2026-11-17 (Settings aus der Notch)
 - Historie wieder wie vor dem Umschreiben (ehames bleibt Co-Autor bei #5/#7/#8), `main`, Branch und Tag `v0.4.0` force-gepusht, Tag-Build abgebrochen.
 - Zahnrad oben rechts im Header der aufgeklappten Notch öffnet die Settings (`NotchIconButton`, `model.onOpenSettings`). Nur bei `.expanded`, damit die kleine Notch unverändert bleibt. README angepasst.
