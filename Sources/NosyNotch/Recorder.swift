@@ -481,6 +481,7 @@ final class Recorder {
                 }),
             ]),
             Scene(name: "media", duration: 7, height: 220, hoverAt: 2.6, stillAt: 5.0, musicAt: 0.5, steps: []),
+            Scene(name: "dance", duration: 9.5, height: 300, hoverAt: 0.6, stillAt: 4.5, musicAt: 0.2, steps: []),
             Scene(name: "handoff", duration: 9, dismissFlashAt: 6.6, musicAt: 0.0, steps: [
                 (1.4, prompt),
                 (2.6, ev("PreToolUse", tool: "Edit", input: ["file_path": "\(cwd)/Sources/NotchView.swift"])),
