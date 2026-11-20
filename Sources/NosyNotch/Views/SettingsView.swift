@@ -869,6 +869,7 @@ private struct UsagePage: View {
     @AppStorage(Preferences.Key.usageEnabled) private var usageEnabled = true
     @AppStorage(Preferences.Key.usageAgents) private var usageAgents = "all"
     @AppStorage(Preferences.Key.contextEnabled) private var contextEnabled = true
+    @AppStorage(Preferences.Key.tokensEnabled) private var tokensEnabled = true
     @AppStorage(Preferences.Key.notifyLimitReset) private var notifyLimitReset = true
     @State private var problem: String?
 
@@ -888,6 +889,13 @@ private struct UsagePage: View {
                 }
                 .opacity(usageEnabled ? 1 : 0.4)
                 .disabled(!usageEnabled)
+            }
+
+            Card(title: "Tokens", footer: "Today's tokens at the top of the hover view, split by agent – hover the row for input, output and cache. Counted from Claude's and Codex's own transcripts on this Mac; nothing is sent anywhere.") {
+                Row(title: "Show today's tokens", divider: false) {
+                    NotchToggle(isOn: Binding(get: { tokensEnabled }, set: { tokensEnabled = $0; actions.settingsChanged() }),
+                                tint: Theme.codex)
+                }
             }
 
             Card(title: "Context", footer: "A small ring per session in the hover list: how full the context window is. Amber from 60 %, red from 85 % – time to /compact soon.") {
