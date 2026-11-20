@@ -103,6 +103,9 @@ struct NotchView: View {
             switch model.presentation {
             case .expanded:
                 VStack(spacing: 0) {
+                    if model.showsTokens {
+                        TokenStrip(rows: model.tokens.rows)
+                    }
                     if model.showsClock {
                         ClockCard(zone: model.clockZone)
                             .transition(.blurFade)
@@ -984,5 +987,104 @@ struct UsageMeter: View {
         if s >= 86_400 { return "↻ \(s / 86_400)d \((s % 86_400) / 3600)h" }
         if s >= 3600 { return "↻ \(s / 3600)h \((s % 3600) / 60)m" }
         return "↻ \(max(1, s / 60))m"
+    }
+}
+
+// MARK: - Tokens today
+
+/// "Today  29M tokens  ▓▓▓▓▓▓▓░░  ● 25M  ● 4.7M" – at the top of the hover view.
+/// Hover it for what the number is made of (fresh input, output, cache).
+struct TokenStrip: View {
+    let rows: [(agent: Agent, tally: TokenTally)]
+    @State private var hovering = false
+
+    private var total: TokenTally { rows.map(\.tally).reduce(TokenTally(), +) }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text("Today")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.5))
+                .frame(width: 36, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(TokenTally.short(total.total))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.92))
+                    .contentTransition(.numericText())
+                Text("tokens")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+            .fixedSize()
+
+            ZStack {
+                if hovering {
+                    breakdown.transition(.opacity)
+                } else {
+                    split.transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .frame(height: NotchViewModel.tokenRowHeight - 6)
+        .padding(.horizontal, 24)
+        .padding(.top, 2)
+        .padding(.bottom, 4)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(.white.opacity(0.07)).frame(height: 0.5).padding(.horizontal, 24)
+        }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .animation(.easeOut(duration: 0.4), value: total)
+        .help("Tokens used today, read from the agents' transcripts")
+    }
+
+    /// One bar split by agent, then each agent's share.
+    private var split: some View {
+        HStack(spacing: 10) {
+            GeometryReader { geo in
+                HStack(spacing: 1.5) {
+                    ForEach(rows, id: \.agent) { row in
+                        Capsule()
+                            .fill(row.agent.color)
+                            .frame(width: max(4, (geo.size.width - 1.5 * CGFloat(rows.count - 1))
+                                                * row.tally.total / max(total.total, 1)))
+                    }
+                }
+            }
+            .frame(height: 5)
+            ForEach(rows, id: \.agent) { row in
+                HStack(spacing: 4) {
+                    Circle().fill(row.agent.color).frame(width: 5, height: 5)
+                    Text(TokenTally.short(row.tally.total))
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .fixedSize()
+                .help(row.agent.name)
+            }
+        }
+    }
+
+    private var breakdown: some View {
+        HStack(spacing: 10) {
+            part("in", total.input)
+            part("out", total.output)
+            part("cache", total.cacheRead + total.cacheWrite)
+        }
+        .fixedSize()
+    }
+
+    private func part(_ label: String, _ value: Double) -> some View {
+        HStack(spacing: 3) {
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.45))
+            Text(TokenTally.short(value))
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.8))
+        }
     }
 }

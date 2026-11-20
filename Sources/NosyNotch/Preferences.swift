@@ -15,6 +15,7 @@ enum Preferences {
         static let usageEnabled = "usageEnabled"
         static let remindAfterFiveMinutes = "remindAfterFiveMinutes"
         static let usageAgents = "usageAgents"
+        static let tokensEnabled = "tokensEnabled"
         static let contextEnabled = "contextEnabled"
         static let headGestures = "headGestures"
         static let notifyLimitReset = "notifyLimitReset"
@@ -60,6 +61,7 @@ enum Preferences {
             Key.usageEnabled: true,
             Key.remindAfterFiveMinutes: true,
             Key.usageAgents: "all",
+            Key.tokensEnabled: true,
             Key.contextEnabled: true,
             Key.headGestures: false,
             Key.notifyLimitReset: true,
@@ -152,6 +154,9 @@ enum Preferences {
 
     /// Usage-limit bars in the hover view.
     static var usageEnabled: Bool { defaults.object(forKey: Key.usageEnabled) as? Bool ?? true }
+
+    /// Today's token count at the top of the hover view.
+    static var tokensEnabled: Bool { defaults.object(forKey: Key.tokensEnabled) as? Bool ?? true }
 
     /// Bigger equalizer that follows the actual music (needs the "audio recording" permission).
     static var liveEqualizer: Bool { defaults.bool(forKey: Key.liveEqualizer) }

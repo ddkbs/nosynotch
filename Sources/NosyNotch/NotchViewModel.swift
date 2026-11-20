@@ -50,6 +50,7 @@ final class NotchViewModel: ObservableObject {
     let media: NowPlaying
     let approvals: ApprovalCenter
     let usage: UsageStore
+    let tokens: TokenStore
     /// Live band levels of the playing music (only with the live equalizer turned on).
     let spectrum = AudioSpectrum()
     private var tappedPlayer: String?
@@ -91,6 +92,7 @@ final class NotchViewModel: ObservableObject {
     static let sleepAfterAtNight: TimeInterval = 2 * 60
 
     static let usageRowHeight: CGFloat = 24
+    static let tokenRowHeight: CGFloat = 30
     static let nosyCardHeight: CGFloat = 40
     static let shelfRowHeight: CGFloat = 46
     static let portsRowHeight: CGFloat = 46
@@ -287,7 +289,7 @@ final class NotchViewModel: ObservableObject {
     private var quietWork: DispatchWorkItem?
 
     init(store: SessionStore, media: NowPlaying, approvals: ApprovalCenter? = nil, usage: UsageStore? = nil,
-         pet: NosyPet? = nil, shelf: Shelf? = nil, calendar: CalendarMonitor? = nil) {
+         tokens: TokenStore? = nil, pet: NosyPet? = nil, shelf: Shelf? = nil, calendar: CalendarMonitor? = nil) {
         self.store = store
         self.media = media
         let pet = pet ?? NosyPet(persist: false)
@@ -299,7 +301,10 @@ final class NotchViewModel: ObservableObject {
         self.approvals = approvals
         let usage = usage ?? UsageStore(load: false)
         self.usage = usage
+        let tokens = tokens ?? TokenStore()
+        self.tokens = tokens
         usage.onChange = { [weak self] in self?.objectWillChange.send() }
+        tokens.onChange = { [weak self] in self?.objectWillChange.send() }
         shelfObserver = shelf.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.objectWillChange.send() } }
         }
@@ -350,6 +355,9 @@ final class NotchViewModel: ObservableObject {
     var usageRows: [(agent: Agent, usage: AgentUsage)] {
         Preferences.usageEnabled ? usage.rows.filter { Preferences.showsUsage(for: $0.agent) } : []
     }
+
+    /// Today's tokens at the top of the hover view – only once there are some.
+    var showsTokens: Bool { Preferences.tokensEnabled && !tokens.rows.isEmpty }
 
     /// Whether the hover view lists Claude sessions (always, unless there are none but something else fills it).
     var showsSessionList: Bool { !store.sessions.isEmpty || (!hasMedia && !showsNosyCard && !showsClock) }
@@ -536,6 +544,7 @@ final class NotchViewModel: ObservableObject {
             return CGSize(width: compactWidth, height: notchSize.height)
         case .expanded:
             var height = notchSize.height + 12
+            if showsTokens { height += Self.tokenRowHeight }
             if showsClock { height += Self.clockCardHeight }
             if showsNosyCard { height += Self.nosyCardHeight }
             if showsShelf { height += Self.shelfRowHeight }
@@ -747,7 +756,10 @@ final class NotchViewModel: ObservableObject {
         } else {
             next = .hidden
         }
-        if next != presentation { presentation = next }
+        if next != presentation {
+            if next == .expanded, Preferences.tokensEnabled { tokens.refresh() }
+            presentation = next
+        }
     }
 
     private func flash(for seconds: TimeInterval) {

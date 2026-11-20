@@ -6,9 +6,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var nowPlaying = NowPlaying()
     private lazy var approvals = ApprovalCenter()
     private lazy var usage = UsageStore()
+    private lazy var tokens = TokenStore()
     private lazy var pet = NosyPet()
     private lazy var shelf = Shelf()
-    private lazy var model = NotchViewModel(store: store, media: nowPlaying, approvals: approvals, usage: usage, pet: pet,
+    private lazy var model = NotchViewModel(store: store, media: nowPlaying, approvals: approvals, usage: usage, tokens: tokens, pet: pet,
                                             shelf: shelf)
     private var windowController: NotchWindowController?
     private let power = PowerMonitor()
@@ -99,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         usage.checkResets()
         if HookInstaller.Codex.isAvailable { usage.refreshCodex() }
+        if Preferences.tokensEnabled { tokens.refresh() }
 
         // First launch: open the settings so the one button that matters ("Connect Claude Code") is right there.
         if !UserDefaults.standard.bool(forKey: "didShowWelcome") {
@@ -137,6 +139,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Task { @MainActor in
                 self?.store.handle(event)
                 self?.approvals.observe(event)
+                // Count a finished turn right away, so the number is current before you hover.
+                if event.name == "Stop", Preferences.tokensEnabled { self?.tokens.refresh(minimumInterval: 5) }
                 if event.agent == .codex, ["SessionStart", "UserPromptSubmit", "Stop"].contains(event.name) {
                     self?.usage.refreshCodex(transcriptPath: event.transcriptPath, sessionID: event.sessionID)
                 }
