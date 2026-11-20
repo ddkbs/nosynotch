@@ -106,6 +106,8 @@ final class Recorder {
                                        week: UsageWindow(usedPercent: 71, resetsAt: start + 3 * 86_400)), for: .claude)
             model.usage.set(AgentUsage(fiveHour: UsageWindow(usedPercent: 12, resetsAt: start + 4 * 3600),
                                        week: UsageWindow(usedPercent: 90, resetsAt: start + 86_400)), for: .codex)
+            model.tokens.set([.claude: TokenTally(input: 1_840, output: 312_000, cacheRead: 21_400_000, cacheWrite: 1_260_000),
+                              .codex: TokenTally(input: 304_000, output: 25_000, cacheRead: 4_360_000)])
             Clock.after(0.2) {
                 store.setContext("a", percent: 64)
                 store.setContext("cx", percent: 88)
