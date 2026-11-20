@@ -1,5 +1,12 @@
 # WORKLOG
 
+## 2026-11-20 (Nosy tanzt zur Musik)
+- `Nosy/NosyDance.swift`: 16-Takt-Routine bei 120 BPM (8 s) für Stimmung `.grooving`. Hängend: Bein-Kicks, einhändig hängen + winken, loslassen + Salto + wieder fangen, Knie-Wippen, Pirouette, großer Schwung. Stehend (Settings-Vorschau): Wippen, Seitschritte, Rückwärtssalto, Groove, Pirouette, Sprung. ♪♫ beim Salto/Sprung. Alles weich ein-/ausgeblendet; Pirouette nie ganz auf 0 skaliert (singuläre Matrix).
+- Entscheidung: feste 120 BPM statt echtem Takt – Spotify/Music liefern kein Tempo, Live-Spektrum ist opt-in.
+- Recorder-Szene `dance` + `docs/gifs/dance.gif`, README + `docs/animations.md`. Kontaktbogen geprüft (Salto, Pirouette, Winken sichtbar; Kicks danach verstärkt).
+- Installiert in `~/.nosynotch/`. **Problem:** App hängt beim Start in `HeadphoneMonitor.start()` (IOBluetooth wartet auf Bluetooth-TCC nach neuer Ad-hoc-Signatur) → Hauptthread blockiert, Server (7823) startet nicht. David muss Bluetooth-Recht bestätigen. **Offen:** Fix – Bluetooth-Registrierung darf den Start nicht blockieren (Server vorher starten / Registrierung verzögern).
+- **Nicht getestet:** stehende Routine gerendert (nur Mathe), echte Notch.
+
 ## 2026-11-20 (Codex .jsonl.zst + lokale Installation)
 - Neue Version bei David installiert: `build/Nosy Notch.app` nach `~/.nosynotch/` kopiert (alte als `Nosy Notch.app.bak` daneben), neu gestartet, `/health` ok.
 - Fix: Codex speichert Sessions als `.jsonl.zst` → Limits/Kontext (`UsageStore`) und Chat fanden sie nicht. Gemeinsamer Leser `SessionFile.swift` (auflösen `path`→`path.zst`, Tail, Entpacken per `zstd`), genutzt von Usage, Chat und Token-Zählung.
