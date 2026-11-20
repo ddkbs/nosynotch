@@ -120,8 +120,9 @@ final class UsageStore: ObservableObject {
     /// Reads the newest `rate_limits` entry (and the context fill of `sessionID`) from a Codex session file.
     func refreshCodex(transcriptPath: String? = nil, sessionID: String? = nil) {
         reader.async { [weak self] in
-            let url = transcriptPath.map { URL(fileURLWithPath: $0) } ?? Self.newestCodexSession()
-            guard let url, let text = Self.tail(of: url) else { return }
+            // The hook's path may already have been compressed to `.jsonl.zst`.
+            let url = transcriptPath.flatMap(SessionFile.resolve) ?? Self.newestCodexSession()
+            guard let url, let text = SessionFile.tail(of: url, bytes: 512_000) else { return }
             let usage = Self.codexUsage(inText: text)
             // Only the session's own file tells its context fill.
             let context = sessionID == nil || transcriptPath == nil ? nil : Self.codexContext(inText: text)
@@ -130,15 +131,6 @@ final class UsageStore: ObservableObject {
                 if let sessionID, let context { self?.onContext?(sessionID, context) }
             }
         }
-    }
-
-    private nonisolated static func tail(of url: URL, bytes: UInt64 = 512_000) -> String? {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
-        defer { try? handle.close() }
-        let size = (try? handle.seekToEnd()) ?? 0
-        try? handle.seek(toOffset: size > bytes ? size - bytes : 0)
-        guard let data = try? handle.readToEnd() else { return nil }
-        return String(decoding: data, as: UTF8.self)
     }
 
     /// Last `token_count` event: tokens of the latest request against the model's context window.
@@ -173,7 +165,7 @@ final class UsageStore: ObservableObject {
             dir.appendPathComponent(newest, isDirectory: true)
         }
         let files = ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
-            .filter { $0.pathExtension == "jsonl" }
+            .filter(SessionFile.isSession)
         return files.max { a, b in
             let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             let db = (try? b.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
