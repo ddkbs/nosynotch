@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import IOBluetooth
+import CoreBluetooth
 import IOKit.ps
 
 /// Small system moments the notch shows for a few seconds: power, headphones, the focus timer, meetings.
@@ -91,20 +92,50 @@ final class PowerMonitor {
 
 /// Headphones connecting via Bluetooth: name, matching symbol and battery levels (AirPods report left / right / case).
 @MainActor
-final class HeadphoneMonitor: NSObject {
+final class HeadphoneMonitor: NSObject, CBCentralManagerDelegate {
     var onNotice: ((Notice) -> Void)?
     private var notification: IOBluetoothUserNotification?
     private var startedAt = Date()
+    /// Only used to ask for the Bluetooth permission without blocking.
+    private var permissionProbe: CBCentralManager?
 
     func start() {
         guard notification == nil, Preferences.bluetoothEnabled else { return }
-        startedAt = Date()
-        notification = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(connected(_:device:)))
+        switch CBManager.authorization {
+        case .allowedAlways:
+            register()
+        case .notDetermined:
+            // IOBluetooth blocks the main thread until the permission prompt is answered (the whole app
+            // hangs after every re-sign). CoreBluetooth asks asynchronously; register once it's granted.
+            guard permissionProbe == nil else { return }
+            permissionProbe = CBCentralManager(delegate: self, queue: nil, options: [CBCentralManagerOptionShowPowerAlertKey: false])
+        default:
+            break // denied or restricted: no headphone notices
+        }
     }
 
     func stop() {
         notification?.unregister()
         notification = nil
+        permissionProbe = nil
+    }
+
+    private func register() {
+        permissionProbe = nil
+        guard notification == nil, Preferences.bluetoothEnabled else { return }
+        startedAt = Date()
+        notification = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(connected(_:device:)))
+    }
+
+    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        MainActor.assumeIsolated {
+            guard permissionProbe != nil else { return }
+            switch CBManager.authorization {
+            case .allowedAlways: register()
+            case .notDetermined: break
+            default: permissionProbe = nil
+            }
+        }
     }
 
     @objc private func connected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
