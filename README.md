@@ -89,6 +89,8 @@ orange for Claude, blue for Codex, silver for Cursor. Macs without a notch get a
 **While an agent works**, the notch slides out sideways: a spark spins on the left, the current tool on the right
 (terminal, pencil, magnifier, globe …). Hover it to see every session with its status, a ring for how full its context
 window is, and your 5-hour and weekly limits as bars. If a limit was at 80 % or more, the notch tells you the moment it resets.
+At the top sits today's token count, split by agent – hover it for input, output and cache. It's counted from Claude's and
+Codex's own transcripts on your Mac (`NosyNotch --tokens [YYYY-MM-DD]` prints the same in the terminal).
 A click on a session brings its terminal or app to the front.
 
 **When it needs you**, the notch opens with an amber glow, shakes and shows the exact command. Click **Allow**,
@@ -154,7 +156,7 @@ Click the gear in the open notch, or the ✦ in the menu bar → **Settings…**
 - **Nosy** – Nosy on or off, energy / levels / streaks, colour and wardrobe
 - **Alerts** – sounds, mute for 1 h / 8 h / ∞, reminders
 - **Permissions** – the notch buttons and head gestures
-- **Usage** – which limits to show, a heads-up when a limit resets, context rings
+- **Usage** – which limits to show, a heads-up when a limit resets, today's tokens, context rings
 - **Extras** – Shelf and AirDrop, open ports, how replies are sent, focus timer, battery, headphones, calendar
 - **Music** – player and the live equalizer
 
@@ -239,6 +241,7 @@ Sources/NosyNotch/
 ├── Approvals.swift                  permission requests waiting for Allow / Deny
 ├── HeadGestures.swift               nod / shake with AirPods
 ├── Usage.swift                      usage limits and context fill
+├── TokenUsage.swift                 today's tokens from Claude / Codex transcripts
 ├── Nosy/                            Nosy: drawing, moods, energy / levels / streaks, hanging + tar dive
 ├── Chat.swift                       transcripts → conversation, sending replies
 ├── Shelf.swift                      parked files, AirDrop
