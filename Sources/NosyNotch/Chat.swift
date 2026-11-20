@@ -68,16 +68,7 @@ enum ChatTranscript {
     }
 
     private static func tail(of path: String, bytes: UInt64 = 384 * 1024) -> String? {
-        let expanded = (path as NSString).expandingTildeInPath
-        guard let handle = FileHandle(forReadingAtPath: expanded) else { return nil }
-        defer { try? handle.close() }
-        let size = (try? handle.seekToEnd()) ?? 0
-        try? handle.seek(toOffset: size > bytes ? size - bytes : 0)
-        guard let data = try? handle.readToEnd() else { return nil }
-        var text = String(decoding: data, as: UTF8.self)
-        // Drop the (probably cut) first line when we started in the middle.
-        if size > bytes, let newline = text.firstIndex(of: "\n") { text = String(text[text.index(after: newline)...]) }
-        return text
+        SessionFile.resolve(path).flatMap { SessionFile.tail(of: $0, bytes: bytes) }
     }
 }
 
