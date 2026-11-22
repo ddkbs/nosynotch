@@ -238,6 +238,7 @@ struct NosyEye: View {
     var ink: Color = NosyPalette.ink
     var mirrored = false
     var time: TimeInterval = 0
+    var iris: Color = NosyPalette.iris
 
     var body: some View {
         GeometryReader { geo in
@@ -276,14 +277,14 @@ struct NosyEye: View {
     private func openEye(_ d: CGFloat) -> some View {
         let scale: CGFloat = style == .wide ? 1.12 : 1
         let size = d * scale
-        let iris = size * 0.78
-        let travel = (size - iris) / 2 + size * 0.04
+        let irisSize = size * 0.78
+        let travel = (size - irisSize) / 2 + size * 0.04
         let dx = look.width * travel
         let dy = look.height * travel
         return ZStack {
             Circle().fill(.white)
-            Circle().fill(NosyPalette.iris)
-                .frame(width: iris, height: iris)
+            Circle().fill(iris)
+                .frame(width: irisSize, height: irisSize)
                 .offset(x: dx, y: dy)
             Circle().fill(.white)
                 .frame(width: size * 0.3, height: size * 0.3)
@@ -312,19 +313,13 @@ struct NosyEyes: View {
     var time: TimeInterval
     var ink: Color = NosyPalette.ink
     var spacing: CGFloat
-    /// Sharp anime eyes in the agent's colour (inside the notch) instead of Nosy's round ones.
-    var anime: Color?
+    var iris: Color = NosyPalette.iris
 
     var body: some View {
         let style = Self.style(for: mood, blinking: NosyTime.isBlinking(time))
         HStack(spacing: spacing) {
-            if let tint = anime {
-                NosyAnimeEye(style: style, look: effectiveLook, ink: ink, tint: tint, mirrored: false, time: time)
-                NosyAnimeEye(style: style, look: effectiveLook, ink: ink, tint: tint, mirrored: true, time: time)
-            } else {
-                NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: false, time: time)
-                NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: true, time: time)
-            }
+            NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: false, time: time, iris: iris)
+            NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: true, time: time, iris: iris)
         }
     }
 

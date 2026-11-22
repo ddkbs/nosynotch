@@ -1,8 +1,9 @@
 # WORKLOG
 
-## 2026-11-22 (Anime-Augen in der Notch)
-- Neue Augen im Flügel (`Nosy/NosyAnimeEye.swift`): schräges Lid, spitze Ecken, Iris in Neonblau (`NosyPalette.neon`, nicht Agentenfarbe; auch das Leuchten dahinter) mit Ring, Pupille und 3 Tomoe (Sharingan-Anmutung nach Davids Referenzbild), Lid-Schatten. Erste Version war zu wütend → Lid gerade/gewölbt statt schräg, Schatten schwächer (freundlicher). Installiert in `~/.nosynotch/` (alte App als `.bak`), `/health` ok. Zu, ^^, ✕, Spirale und > < ebenfalls eckiger. `NosyEyes(anime:)` schaltet um; nur der Flügel nutzt es, Nosys Körper (Karte, Garderobe, hängend) behält die runden Kulleraugen.
-- Geprüft per `--nosy-sheet` (vergrößert). **Nicht getestet:** echte Notch, Recorder-GIFs/Website zeigen noch die alten Augen, App nicht neu installiert.
+## 2026-11-22 (Notch-Augen: Blau)
+- Anime-Augen (`NosyAnimeEye.swift`, schräg/Sharingan/„freundlicher“) gefallen David nicht → komplett entfernt, Original-Design der Flügel-Augen wiederhergestellt.
+- Einzige Änderung: Iris und Leuchten im Flügel in Neonblau (`NosyPalette.neon`), per `iris:`-Parameter an `NosyEyes`/`NosyEye`; Nosys Körper behält braune Iris. Installiert in `~/.nosynotch/`, `/health` ok.
+- Nicht auf echter Notch gesehen; GIFs/Website zeigen noch die alte Farbe.
 
 ## 2026-11-20 (Bluetooth blockiert den Start nicht mehr)
 - `HeadphoneMonitor.start()` prüft jetzt `CBManager.authorization`: erlaubt → IOBluetooth registrieren; noch offen → Abfrage asynchron über `CBCentralManager`, Registrierung erst nach Zustimmung; abgelehnt → keine Kopfhörer-Hinweise.
