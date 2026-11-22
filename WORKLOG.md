@@ -1,7 +1,7 @@
 # WORKLOG
 
 ## 2026-11-22 (Anime-Augen in der Notch)
-- Neue Augen im Flügel (`Nosy/NosyAnimeEye.swift`): schräges Lid, spitze Ecken, Iris in Neonblau (`NosyPalette.neon`, nicht Agentenfarbe; auch das Leuchten dahinter) mit Ring, Pupille und 3 Tomoe (Sharingan-Anmutung nach Davids Referenzbild), Lid-Schatten. Installiert in `~/.nosynotch/` (alte App als `.bak`), `/health` ok. Zu, ^^, ✕, Spirale und > < ebenfalls eckiger. `NosyEyes(anime:)` schaltet um; nur der Flügel nutzt es, Nosys Körper (Karte, Garderobe, hängend) behält die runden Kulleraugen.
+- Neue Augen im Flügel (`Nosy/NosyAnimeEye.swift`): schräges Lid, spitze Ecken, Iris in Neonblau (`NosyPalette.neon`, nicht Agentenfarbe; auch das Leuchten dahinter) mit Ring, Pupille und 3 Tomoe (Sharingan-Anmutung nach Davids Referenzbild), Lid-Schatten. Erste Version war zu wütend → Lid gerade/gewölbt statt schräg, Schatten schwächer (freundlicher). Installiert in `~/.nosynotch/` (alte App als `.bak`), `/health` ok. Zu, ^^, ✕, Spirale und > < ebenfalls eckiger. `NosyEyes(anime:)` schaltet um; nur der Flügel nutzt es, Nosys Körper (Karte, Garderobe, hängend) behält die runden Kulleraugen.
 - Geprüft per `--nosy-sheet` (vergrößert). **Nicht getestet:** echte Notch, Recorder-GIFs/Website zeigen noch die alten Augen, App nicht neu installiert.
 
 ## 2026-11-20 (Bluetooth blockiert den Start nicht mehr)
