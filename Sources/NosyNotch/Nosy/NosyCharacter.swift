@@ -310,12 +310,19 @@ struct NosyEyes: View {
     var time: TimeInterval
     var ink: Color = NosyPalette.ink
     var spacing: CGFloat
+    /// Sharp anime eyes in the agent's colour (inside the notch) instead of Nosy's round ones.
+    var anime: Color?
 
     var body: some View {
         let style = Self.style(for: mood, blinking: NosyTime.isBlinking(time))
         HStack(spacing: spacing) {
-            NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: false, time: time)
-            NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: true, time: time)
+            if let tint = anime {
+                NosyAnimeEye(style: style, look: effectiveLook, ink: ink, tint: tint, mirrored: false, time: time)
+                NosyAnimeEye(style: style, look: effectiveLook, ink: ink, tint: tint, mirrored: true, time: time)
+            } else {
+                NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: false, time: time)
+                NosyEye(style: style, look: effectiveLook, ink: ink, mirrored: true, time: time)
+            }
         }
     }
 

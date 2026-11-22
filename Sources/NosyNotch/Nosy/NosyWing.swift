@@ -49,8 +49,8 @@ struct NosyWingEyes: View {
             Ellipse()
                 .fill(RadialGradient(colors: [tint.opacity(0.28), .clear], center: .center, startRadius: 0, endRadius: 16))
                 .frame(width: 34, height: 20)
-            NosyEyes(mood: mood, look: look, time: t, ink: .white, spacing: 3.5)
-                .frame(width: 22, height: 9.5)
+            NosyEyes(mood: mood, look: look, time: t, ink: .white, spacing: 3, anime: tint)
+                .frame(width: 25, height: 9)
                 .offset(y: bob(t))
             if mood == .sleeping {
                 NosyZzz(t: t).scaleEffect(0.8).offset(x: 14, y: -2)
