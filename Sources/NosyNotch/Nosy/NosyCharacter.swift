@@ -178,6 +178,8 @@ enum NosyPalette {
     static let iris = Color(red: 0.48, green: 0.24, blue: 0.08)
     static let ink = Color(red: 0.23, green: 0.10, blue: 0.16)
     static let blush = Color(red: 1.0, green: 0.54, blue: 0.54)
+    /// The electric blue of the notch eyes.
+    static let neon = Color(red: 0.16, green: 0.5, blue: 1.0)
     static let spark = Color(red: 1.0, green: 0.82, blue: 0.48)
 
     static var body: LinearGradient {

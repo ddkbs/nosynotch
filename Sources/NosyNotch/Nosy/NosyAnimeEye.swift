@@ -12,11 +12,9 @@ struct NosyAnimeEyeShape: Shape {
             CGPoint(x: rect.minX + (mirrored ? 1 - u : u) * rect.width, y: rect.minY + v * rect.height)
         }
         var p = Path()
-        p.move(to: pt(0, 0.06))
-        p.addLine(to: pt(1, 0.06 + slant))
-        p.addLine(to: pt(0.95, 0.6))
-        p.addLine(to: pt(0.7, 1))
-        p.addQuadCurve(to: pt(0, 0.06), control: pt(0.22, 0.86))
+        p.move(to: pt(0, 0.12))
+        p.addQuadCurve(to: pt(1, 0.12 + slant), control: pt(0.5, -0.05))
+        p.addCurve(to: pt(0, 0.12), control1: pt(0.82, 0.98), control2: pt(0.3, 0.92))
         p.closeSubpath()
         return p
     }
@@ -57,7 +55,7 @@ struct NosyAnimeEye: View {
     var style: NosyEye.Style
     var look: CGSize = .zero
     var ink: Color = .white
-    var tint: Color = NosyPalette.spark
+    var tint: Color = NosyPalette.neon
     var mirrored = false
     var time: TimeInterval = 0
 
@@ -100,29 +98,34 @@ struct NosyAnimeEye: View {
 
     private func openEye(_ size: CGSize) -> some View {
         let wide = style == .wide
-        let slant: CGFloat = wide ? 0.08 : 0.22
+        let slant: CGFloat = wide ? 0.06 : 0.14
         let shape = NosyAnimeEyeShape(slant: slant, mirrored: mirrored)
         let w = size.width, h = size.height
         // The iris is a tall capsule; the wide-eyed look shrinks it so more of the white shows.
         let irisW = w * (wide ? 0.34 : 0.44)
         let irisH = h * (wide ? 0.72 : 0.92)
-        let travelX = (w - irisW) / 2 * 0.62
-        let travelY = h * 0.1
+        let travelX = w * 0.12
+        let travelY = h * 0.05
         let dx = look.width * travelX + (mirrored ? -w * 0.03 : w * 0.03)
-        let dy = look.height * travelY + h * 0.06
+        let dy = look.height * travelY + h * 0.03
         return ZStack {
             shape.fill(Color.white)
-            // Iris in the agent's colour, a darker slit pupil, one hard highlight.
-            Capsule()
-                .fill(LinearGradient(colors: [tint.opacity(0.85), tint], startPoint: .top, endPoint: .bottom))
-                .frame(width: irisW, height: irisH)
-                .offset(x: dx, y: dy)
-            Capsule().fill(Color.black.opacity(0.85))
-                .frame(width: irisW * 0.38, height: irisH * 0.62)
-                .offset(x: dx, y: dy + irisH * 0.04)
-            Rectangle().fill(Color.white)
-                .frame(width: irisW * 0.3, height: irisW * 0.3)
-                .offset(x: dx + (mirrored ? 1 : -1) * irisW * 0.18, y: dy - irisH * 0.26)
+            // Glowing round iris with a dark ring, a pupil and three tomoe, like a sharingan in blue.
+            let d = h * 0.92
+            ZStack {
+                Circle().fill(RadialGradient(colors: [Color.white, tint, tint.opacity(0.55)],
+                                             center: .center, startRadius: 0, endRadius: d * 0.5))
+                Circle().stroke(Color.black.opacity(0.75), lineWidth: max(0.4, d * 0.05)).frame(width: d * 0.62)
+                ForEach(0..<3, id: \.self) { i in
+                    Circle().fill(Color.black.opacity(0.9))
+                        .frame(width: d * 0.17, height: d * 0.17)
+                        .offset(y: -d * 0.31)
+                        .rotationEffect(.degrees(Double(i) * 120 + time * 40 * (mirrored ? -1 : 1)))
+                }
+                Circle().fill(Color.black).frame(width: d * 0.2)
+            }
+            .frame(width: d, height: d)
+            .offset(x: dx, y: dy)
             // The lid casts a shadow, which is what makes the look hard.
             Rectangle()
                 .fill(LinearGradient(colors: [.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom))

@@ -47,9 +47,9 @@ struct NosyWingEyes: View {
         return ZStack {
             // A soft glow so the eyes sit in the notch instead of on it.
             Ellipse()
-                .fill(RadialGradient(colors: [tint.opacity(0.28), .clear], center: .center, startRadius: 0, endRadius: 16))
+                .fill(RadialGradient(colors: [NosyPalette.neon.opacity(0.4), .clear], center: .center, startRadius: 0, endRadius: 16))
                 .frame(width: 34, height: 20)
-            NosyEyes(mood: mood, look: look, time: t, ink: .white, spacing: 3, anime: tint)
+            NosyEyes(mood: mood, look: look, time: t, ink: .white, spacing: 3, anime: NosyPalette.neon)
                 .frame(width: 25, height: 9)
                 .offset(y: bob(t))
             if mood == .sleeping {
