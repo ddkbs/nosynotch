@@ -1,5 +1,9 @@
 # WORKLOG
 
+## 2026-11-22 (Anime-Augen in der Notch)
+- Neue Augen im Flügel (`Nosy/NosyAnimeEye.swift`): schräges Lid, spitze Außenecke, kantige Unterkante, hohe Iris in Agentenfarbe mit Schlitz-Pupille, Lid-Schatten. Zu, ^^, ✕, Spirale und > < ebenfalls eckiger. `NosyEyes(anime:)` schaltet um; nur der Flügel nutzt es, Nosys Körper (Karte, Garderobe, hängend) behält die runden Kulleraugen.
+- Geprüft per `--nosy-sheet` (vergrößert). **Nicht getestet:** echte Notch, Recorder-GIFs/Website zeigen noch die alten Augen, App nicht neu installiert.
+
 ## 2026-11-20 (Bluetooth blockiert den Start nicht mehr)
 - `HeadphoneMonitor.start()` prüft jetzt `CBManager.authorization`: erlaubt → IOBluetooth registrieren; noch offen → Abfrage asynchron über `CBCentralManager`, Registrierung erst nach Zustimmung; abgelehnt → keine Kopfhörer-Hinweise.
 - Grund: `IOBluetoothDevice.register(forConnectNotifications:)` wartet auf dem Hauptthread, bis die TCC-Abfrage beantwortet ist → nach jeder neuen Ad-hoc-Signatur hing die ganze App.
