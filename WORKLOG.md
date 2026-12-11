@@ -1,5 +1,9 @@
 # WORKLOG
 
+## 2026-12-11 – App-Icon
+- Icon: Nosy guckt mit zwei blauen Augen aus der Notch (Farbe wie die Notch-Augen). Quelle `Resources/AppIcon.svg`, `AppIcon.icns` im Repo; build-app.sh und npx-Installer (`bin/nosynotch.js`) kopieren sie ins Bundle.
+- Offen: installierte Kopie in ~/.nosynotch hat das Icon erst nach dem nächsten npm-Release / `npx nosynotch`.
+
 ## 2026-11-22 (Notch-Augen: Blau)
 - Anime-Augen (`NosyAnimeEye.swift`, schräg/Sharingan/„freundlicher“) gefallen David nicht → komplett entfernt, Original-Design der Flügel-Augen wiederhergestellt.
 - Einzige Änderung: Iris und Leuchten im Flügel in Neonblau (`NosyPalette.neon`), per `iris:`-Parameter an `NosyEyes`/`NosyEye`; Nosys Körper behält braune Iris. Installiert in `~/.nosynotch/`, `/health` ok.
