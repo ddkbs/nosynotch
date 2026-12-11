@@ -338,6 +338,7 @@ function assembleApp(binary) {
   fs.copyFileSync(binary, BINARY);
   fs.chmodSync(BINARY, 0o755);
   fs.copyFileSync(path.join(PKG_ROOT, 'Resources', 'Info.plist'), path.join(APP, 'Contents', 'Info.plist'));
+  fs.copyFileSync(path.join(PKG_ROOT, 'Resources', 'AppIcon.icns'), path.join(APP, 'Contents', 'Resources', 'AppIcon.icns'));
   // Ad-hoc signature – no Apple Developer account involved. Files fetched by Node carry no
   // quarantine flag, so Gatekeeper doesn't interfere; strip it anyway just in case.
   run('/usr/bin/codesign', ['--force', '--sign', '-', APP]);
