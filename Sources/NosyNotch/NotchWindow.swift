@@ -20,7 +20,7 @@ final class NotchPanel: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
     }
 
-    /// Only while the chat is open – the reply field needs the keyboard. Non-activating, so the app you're in stays active.
+    /// Only while the chat or the hover view is open – both take typing. Non-activating, so the app you're in stays active.
     var acceptsKeyboard = false
     override var canBecomeKey: Bool { acceptsKeyboard }
     override var canBecomeMain: Bool { false }
@@ -59,6 +59,7 @@ final class NotchWindowController {
     /// The drag pasteboard's change count when the mouse went down – a new drag changes it.
     private var dragChangeCount = 0
     private var draggingFiles = false
+    private var appObserver: NSObjectProtocol?
 
     init(model: NotchViewModel) {
         self.model = model
@@ -97,6 +98,78 @@ final class NotchWindowController {
         dragMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { [weak self] event in
             MainActor.assumeIsolated { self?.mouseButton(down: event.type == .leftMouseDown) }
         }
+        // Switched apps by keyboard: from here on the keys belong there, until the pointer moves in the notch again.
+        appObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.wantsTyping = false
+                guard self.typingArmed else { return }
+                self.model.keepNote()
+                self.setTyping(false)
+            }
+        }
+    }
+
+    // MARK: - Typing into the open notch
+
+    /// The panel has the keyboard for notes.
+    private var typingArmed = false
+    /// The pointer moved inside the notch while nobody was typing.
+    private var wantsTyping = false
+    private var lastPointer = NSPoint.zero
+    private var hoverSince: Date?
+    /// Where the pointer was when the first letter fell; the notch shrinks to the line, so it may now be outside.
+    private var writingAnchor: NSPoint?
+
+    private func setTyping(_ on: Bool) {
+        guard on != typingArmed else { return }
+        typingArmed = on
+        guard model.chatSession == nil else { return }
+        panel.acceptsKeyboard = on
+        if on {
+            panel.makeKey()
+            Self.noteField(in: panel.contentView)?.focus()
+        } else if panel.isKeyWindow {
+            panel.resignKey()
+        }
+    }
+
+    private static func noteField(in view: NSView?) -> NoteField.Field? {
+        guard let view else { return nil }
+        return view as? NoteField.Field ?? view.subviews.lazy.compactMap { noteField(in: $0) }.first
+    }
+
+    /// The keyboard follows the pointer into the notch – but not on the way through to the menu bar, and never in
+    /// the middle of a sentence somewhere else.
+    private func updateTyping(pointer: NSPoint) {
+        let moved = pointer != lastPointer
+        lastPointer = pointer
+        guard Preferences.notesEnabled, model.isHovering, model.presentation.takesTyping else {
+            hoverSince = nil
+            wantsTyping = false
+            return setTyping(false)
+        }
+        let since = hoverSince ?? Date()
+        hoverSince = since
+        guard !typingArmed else { return }
+        let quiet = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown) > 0.8
+        if !quiet { wantsTyping = false } else if moved { wantsTyping = true }
+        guard wantsTyping, Date().timeIntervalSince(since) > 0.15 else { return }
+        wantsTyping = false
+        setTyping(true)
+    }
+
+    /// While writing, the pointer only counts as gone once it was really moved away and the typing has paused.
+    private func isInside(_ mouse: NSPoint) -> Bool {
+        var rect = notchRect
+        if rect.height < 1 { rect.size.height = model.notchSize.height; rect.origin.y -= model.notchSize.height }
+        let inside = rect.insetBy(dx: -6, dy: -6).contains(mouse)
+        guard model.isWriting else { writingAnchor = nil; return inside }
+        let anchor = writingAnchor ?? mouse
+        writingAnchor = anchor
+        return inside || hypot(mouse.x - anchor.x, mouse.y - anchor.y) < 40 || Date().timeIntervalSince(model.lastKey) < 1
     }
 
     func layout() {
@@ -128,6 +201,8 @@ final class NotchWindowController {
 
     private func mouseButton(down: Bool) {
         if down {
+            // A click into another app while writing: keep the note, give the keyboard back at once.
+            if model.isWriting { model.isHovering = false; updateHover() }
             dragChangeCount = NSPasteboard(name: .drag).changeCount
         } else if draggingFiles {
             draggingFiles = false
@@ -161,9 +236,7 @@ final class NotchWindowController {
             model.updateGaze(mouse: mouse, notchCenter: CGPoint(x: screen.frame.midX,
                                                                 y: screen.frame.maxY - model.notchSize.height / 2))
         }
-        var rect = notchRect
-        if rect.height < 1 { rect.size.height = model.notchSize.height; rect.origin.y -= model.notchSize.height }
-        let inside = rect.insetBy(dx: -6, dy: -6).contains(mouse)
+        let inside = isInside(mouse)
 
         // A drag that ended over our own window never reaches the global monitor – the button state tells.
         if model.fileDragNear, NSEvent.pressedMouseButtons & 1 == 0 {
@@ -177,8 +250,9 @@ final class NotchWindowController {
         if inside != model.isHovering {
             model.isHovering = inside
         }
+        updateTyping(pointer: mouse)
         // Only catch clicks while the pointer is over the notch; everywhere else clicks fall through.
-        let interactive = inside && model.presentation != .hidden
+        let interactive = inside && model.presentation != .hidden && (!model.isWriting || notchRect.contains(mouse))
         if panel.ignoresMouseEvents == interactive { panel.ignoresMouseEvents = !interactive }
 
         if inside, hoverTimer == nil {

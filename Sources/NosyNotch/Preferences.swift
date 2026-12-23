@@ -39,6 +39,7 @@ enum Preferences {
         static let clockZone = "clockZone"
         static let portsEnabled = "portsEnabled"
         static let portsShowAll = "portsShowAll"
+        static let notesEnabled = "notesEnabled"
     }
 
     private static let defaults = UserDefaults.standard
@@ -84,6 +85,7 @@ enum Preferences {
             Key.clockZone: "",
             Key.portsEnabled: false,
             Key.portsShowAll: false,
+            Key.notesEnabled: true,
         ])
     }
 
@@ -208,6 +210,9 @@ enum Preferences {
 
     /// Also list apps (Spotify, AirPlay, Raycast …), not only dev servers.
     static var portsShowAll: Bool { defaults.bool(forKey: Key.portsShowAll) }
+
+    /// Typing while the notch is open writes a note.
+    static var notesEnabled: Bool { defaults.object(forKey: Key.notesEnabled) as? Bool ?? true }
 
     /// Drag files onto the notch: Shelf and AirDrop.
     static var shelfEnabled: Bool { defaults.object(forKey: Key.shelfEnabled) as? Bool ?? true }

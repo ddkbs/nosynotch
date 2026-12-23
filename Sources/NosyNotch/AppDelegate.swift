@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var pet = NosyPet()
     private lazy var shelf = Shelf()
     private lazy var model = NotchViewModel(store: store, media: nowPlaying, approvals: approvals, usage: usage, tokens: tokens, pet: pet,
-                                            shelf: shelf)
+                                            shelf: shelf, notes: NoteStore(file: NoteStore.defaultFile))
     private var windowController: NotchWindowController?
     private let power = PowerMonitor()
     private let headphones = HeadphoneMonitor()
@@ -128,6 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        model.keepNote()
         server?.stop()
     }
 

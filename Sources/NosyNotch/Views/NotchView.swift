@@ -25,6 +25,8 @@ struct NotchView: View {
             nosyLayer(size: size)
         }
         .frame(width: size.width, height: size.height)
+        // An overlay: the unseen line must not take part in the layout of the closed notch.
+        .overlay(alignment: .top) { writing }
         .opacity(model.presentation == .hidden && !model.hasPhysicalNotch ? 0 : 1)
         .modifier(ShakeEffect(animatableData: model.shakes))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -32,6 +34,18 @@ struct NotchView: View {
         .animation(spring, value: store.sessions.count)
         .animation(spring, value: media.track == nil)
         .animation(.linear(duration: 0.55), value: model.shakes)
+    }
+
+    // MARK: - Notes
+
+    /// The unseen line that catches the first key, and the last note on its way into the camera.
+    private var writing: some View {
+        ZStack {
+            if Preferences.notesEnabled, model.presentation.takesTyping { WritingLine(model: model) }
+            if let note = model.swallowed { Swallowed(text: note.text).id(note.id) }
+        }
+        .frame(width: NotchViewModel.expandedWidth - 76, height: NotchViewModel.noteLineHeight - 6)
+        .padding(.top, model.notchSize.height)
     }
 
     // MARK: - Nosy
@@ -130,6 +144,9 @@ struct NotchView: View {
                     if model.showsPorts {
                         PortsRow(monitor: model.ports)
                     }
+                    if let note = model.latestNote {
+                        LatestNoteRow(note: note, count: model.notes.notes.count) { model.openNotes() }
+                    }
                     let usageRows = model.usageRows
                     if !usageRows.isEmpty {
                         UsageBars(rows: usageRows)
@@ -192,7 +209,10 @@ struct NotchView: View {
                 DropZoneView(onShelf: { urls in model.shelf.add(urls); model.fileDragNear = false },
                              onAirDrop: { urls in model.fileDragNear = false; AirDrop.send(urls) })
                     .transition(.blurFade.combined(with: .scale(scale: 0.85, anchor: .top)))
-            case .hidden, .compact, .media, .peek, .timer, .clock:
+            case .notes:
+                NotesView(model: model, notes: model.notes)
+                    .transition(.blurFade.combined(with: .move(edge: .top)))
+            case .hidden, .compact, .media, .peek, .timer, .clock, .note:
                 EmptyView()
             }
         }

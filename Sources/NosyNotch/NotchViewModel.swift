@@ -33,6 +33,13 @@ final class NotchViewModel: ObservableObject {
         case chat
         /// Nothing at all going on: Nosy on the left, the time on the right.
         case clock
+        /// An idea being typed: just the line under the camera.
+        case note
+        /// Every note, opened from the latest one in the hover view.
+        case notes
+
+        /// The hover view and what is reached from it by typing.
+        var takesTyping: Bool { [.expanded, .note, .notes].contains(self) }
     }
 
     struct Celebration: Equatable {
@@ -63,6 +70,9 @@ final class NotchViewModel: ObservableObject {
     let pet: NosyPet
     /// Files parked in the notch.
     let shelf: Shelf
+    /// Ideas typed into the open notch.
+    let notes: NoteStore
+    private var notesObserver: AnyCancellable?
     let focus = FocusTimer.shared
     let calendar: CalendarMonitor
     /// Listening ports (dev servers) and who opened them.
@@ -269,7 +279,14 @@ final class NotchViewModel: ObservableObject {
     @Published var isHovering = false {
         didSet {
             guard oldValue != isHovering else { return }
-            if isHovering { wakeUp(); noteActivity() }
+            if isHovering {
+                wakeUp()
+                noteActivity()
+            } else {
+                // Walking away never loses an idea.
+                keepNote()
+                showsNotes = false
+            }
             if !Clock.isVirtual { ports.setWatching(isHovering) }
             recompute()
             // Looking at the session list for a moment counts as "seen".
@@ -289,13 +306,16 @@ final class NotchViewModel: ObservableObject {
     private var quietWork: DispatchWorkItem?
 
     init(store: SessionStore, media: NowPlaying, approvals: ApprovalCenter? = nil, usage: UsageStore? = nil,
-         tokens: TokenStore? = nil, pet: NosyPet? = nil, shelf: Shelf? = nil, calendar: CalendarMonitor? = nil) {
+         tokens: TokenStore? = nil, pet: NosyPet? = nil, shelf: Shelf? = nil, calendar: CalendarMonitor? = nil,
+         notes: NoteStore? = nil) {
         self.store = store
         self.media = media
         let pet = pet ?? NosyPet(persist: false)
         self.pet = pet
         let shelf = shelf ?? Shelf(persist: false)
         self.shelf = shelf
+        let notes = notes ?? NoteStore(file: nil)
+        self.notes = notes
         self.calendar = calendar ?? CalendarMonitor()
         let approvals = approvals ?? ApprovalCenter()
         self.approvals = approvals
@@ -306,6 +326,9 @@ final class NotchViewModel: ObservableObject {
         usage.onChange = { [weak self] in self?.objectWillChange.send() }
         tokens.onChange = { [weak self] in self?.objectWillChange.send() }
         shelfObserver = shelf.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.objectWillChange.send() } }
+        }
+        notesObserver = notes.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.objectWillChange.send() } }
         }
         replyQueue.session = { [weak store] in store?.sessions[$0] }
@@ -404,6 +427,7 @@ final class NotchViewModel: ObservableObject {
         case .attention: return .needsYou
         case .failed: return .shocked
         case .dropZone: return .needsYou
+        case .note: return .typing
         case .notice:
             switch notice?.notice {
             case .charging: return .charging
@@ -531,6 +555,82 @@ final class NotchViewModel: ObservableObject {
         if asleep != isAsleep { isAsleep = asleep }
     }
 
+    // MARK: - Notes
+
+    static let noteLineHeight: CGFloat = 42
+    static let noteRowHeight: CGFloat = 32
+    static let notesHeaderHeight: CGFloat = 32
+    static let notesMaxHeight: CGFloat = 280
+    @Published var notesContentHeight: CGFloat = 0
+
+    var notesListHeight: CGFloat {
+        notes.notes.isEmpty ? 40 : min(Self.notesMaxHeight, max(Self.noteRowHeight, notesContentHeight))
+    }
+
+    /// The newest note at the bottom of the hover view.
+    var latestNote: Note? { Preferences.notesEnabled ? notes.latest : nil }
+
+    /// What is being typed. The first letter turns the hover view into the line.
+    @Published var draft = "" {
+        didSet {
+            guard draft != oldValue else { return }
+            lastKey = Date()
+            let was = !oldValue.trimmingCharacters(in: .whitespaces).isEmpty
+            if isWriting != was {
+                if isWriting { noteProject = currentProject }
+                recompute()
+            }
+        }
+    }
+    @Published private(set) var noteProject: String?
+    /// A note on its way into the camera.
+    @Published private(set) var swallowed: Note?
+    @Published private var showsNotes = false
+    private(set) var lastKey = Date.distantPast
+
+    var isWriting: Bool { !draft.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// The projects with a session, most relevant first.
+    var noteProjects: [String] {
+        store.ordered.map(\.projectName).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// The project in the app you came from, else the one at the top of the list.
+    private var currentProject: String? {
+        (store.ordered.first { !Clock.isVirtual && TerminalActivator.isFrontmost($0) } ?? store.primary)?.projectName
+    }
+
+    func nextNoteProject() {
+        let choices: [String?] = noteProjects + [nil]
+        let index = choices.firstIndex(of: noteProject) ?? choices.count - 1
+        noteProject = choices[(index + 1) % choices.count]
+    }
+
+    func keepNote() {
+        if notes.add(draft, project: noteProject), let note = notes.latest {
+            swallowed = note
+            Clock.after(0.6) { [weak self] in
+                if self?.swallowed?.id == note.id { self?.swallowed = nil }
+            }
+        }
+        draft = ""
+    }
+
+    /// Esc drops what you were typing; with nothing typed it leaves the list.
+    func escape() {
+        if isWriting { draft = "" } else { closeNotes() }
+    }
+
+    func openNotes() {
+        showsNotes = true
+        recompute()
+    }
+
+    func closeNotes() {
+        showsNotes = false
+        recompute()
+    }
+
     // MARK: - Geometry
 
     var size: CGSize {
@@ -549,6 +649,7 @@ final class NotchViewModel: ObservableObject {
             if showsNosyCard { height += Self.nosyCardHeight }
             if showsShelf { height += Self.shelfRowHeight }
             if showsPorts { height += Self.portsRowHeight }
+            if latestNote != nil { height += Self.noteRowHeight }
             if upcomingMeeting != nil { height += Self.calendarRowHeight }
             if hasMedia { height += 2 + Self.mediaCardHeight }
             if showsSessionList {
@@ -557,6 +658,10 @@ final class NotchViewModel: ObservableObject {
             let usageCount = usageRows.count
             if usageCount > 0 { height += 8 + CGFloat(usageCount) * Self.usageRowHeight }
             return CGSize(width: wide, height: height)
+        case .note:
+            return CGSize(width: wide, height: notchSize.height + Self.noteLineHeight)
+        case .notes:
+            return CGSize(width: wide, height: notchSize.height + Self.notesHeaderHeight + notesListHeight + 14)
         case .celebrating:
             return CGSize(width: wide, height: notchSize.height + 104)
         case .attention:
@@ -728,6 +833,9 @@ final class NotchViewModel: ObservableObject {
             next = .dropZone
         } else if chatSession != nil {
             next = .chat
+        } else if isWriting, isHovering {
+            // Nothing pops up over a half-typed idea.
+            next = .note
         } else if celebration != nil {
             next = .celebrating
         } else if attention != nil {
@@ -738,8 +846,10 @@ final class NotchViewModel: ObservableObject {
             next = .limitReset
         } else if notice != nil {
             next = .notice
+        } else if isHovering, showsNotes {
+            next = .notes
         } else if isHovering && (!store.sessions.isEmpty || hasMedia || Preferences.nosyEnabled || showsShelf || showsPorts
-                                 || upcomingMeeting != nil || showsClock) {
+                                 || upcomingMeeting != nil || showsClock || latestNote != nil) {
             next = .expanded
         } else if store.hasActivity || store.hasWaiting || quietDone != nil {
             next = .compact
