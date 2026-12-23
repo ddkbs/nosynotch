@@ -1012,6 +1012,7 @@ private struct ExtrasPage: View {
     @AppStorage(Preferences.Key.clockZone) private var clockZone = ""
     @AppStorage(Preferences.Key.portsEnabled) private var ports = false
     @AppStorage(Preferences.Key.portsShowAll) private var portsShowAll = false
+    @AppStorage(Preferences.Key.notesEnabled) private var notes = true
 
     private let tint = SettingsPage.extras.tint
 
@@ -1032,6 +1033,10 @@ private struct ExtrasPage: View {
                 }
                 .opacity(clock ? 1 : 0.4)
                 .disabled(!clock)
+            }
+
+            Card(title: "Notes", footer: "Hover the notch and just type. Return keeps the note, Esc drops it, Tab changes the project; moving away keeps it too. Notes stay on your Mac.") {
+                Row(title: "Type into the open notch", divider: false) { NotchToggle(isOn: bind($notes), tint: tint) }
             }
 
             Card(title: "Files", footer: "Drag files onto the notch: park them on the shelf and drag them out later, or AirDrop them. Only references are kept.") {
