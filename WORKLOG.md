@@ -1,5 +1,12 @@
 # WORKLOG
 
+## 2026-12-24 – Notizen: drüberfahren und lostippen (aus Tide)
+- Notch offen + tippen → nur die Schreibzeile. ⏎ behält, Esc verwirft, Tab wechselt das Projekt, Weggehen/Klick/App-Wechsel/Beenden speichert. Neueste Notiz als Zeile in der Hover-Ansicht, Klick zeigt alle (kopieren, löschen).
+- Schalter: Settings → Extras → Notes, Standard an. Speicher: `~/Library/Application Support/NosyNotch/notes.json`, getrennt von Tide.
+- Unterschied zu Tide: NosyNotch klappt ohne Verzögerung auf, deshalb nimmt die Notch die Tastatur erst nach 0,15 s Hover (sonst beim Durchfahren zur Menüleiste). Kein Fertig-/Freigabe-Hinweis klappt über eine halbe Notiz.
+- Erstes Test-Target (`swift test`, 11 Tests, u. a. Tastendrücke durch die echte View); Recorder-Szene `note` + GIF.
+- **Offen:** mit echter Maus auf der Notch testen (Tide lief, daher nicht installiert/gestartet; fertiger Build in `build/`). Settings-GIF und Website zeigen Notizen noch nicht. Nicht gepusht.
+
 ## 2026-12-11 – App-Icon
 - Icon: Nosy guckt mit zwei blauen Augen aus der Notch (Farbe wie die Notch-Augen). Quelle `Resources/AppIcon.svg`, `AppIcon.icns` im Repo; build-app.sh und npx-Installer (`bin/nosynotch.js`) kopieren sie ins Bundle.
 - Offen: installierte Kopie in ~/.nosynotch hat das Icon erst nach dem nächsten npm-Release / `npx nosynotch`.
