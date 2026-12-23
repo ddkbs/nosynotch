@@ -267,6 +267,13 @@ final class Recorder {
                                    "/System/Library/Desktop Pictures"]
         .map { URL(fileURLWithPath: $0) }
 
+    /// Types `text` into the open notch, letter by letter.
+    private static func noteTyping(_ text: String, from start: TimeInterval) -> [(TimeInterval, @MainActor (NotchViewModel) -> Void)] {
+        text.indices.enumerated().map { offset, index in
+            (start + Double(offset) * 0.07, { $0.draft = String(text[...index]) })
+        }
+    }
+
     static var scenes: [Scene] {
         let cwd = "/Users/you/Projects/nosynotch"
         func ev(_ name: String, _ id: String = "rec", agent: Agent = .claude, cwd: String = cwd, tool: String? = nil,
@@ -479,6 +486,16 @@ final class Recorder {
                 (4.4, { model in
                     if let api = model.ports.ports.first(where: { $0.port == 8000 }) { model.ports.quit(api) }
                 }),
+            ]),
+            Scene(name: "note", duration: 9, height: 300, hoverAt: 0.6, stillAt: 3.4, steps: [
+                (0.0, ev("SessionStart")),
+                (0.1, prompt),
+            ], actions: noteTyping("Nosy could wave at new sessions", from: 1.8) + [
+                (0.0, { model in
+                    model.notes.add("Compare two transcripts side by side", project: "website", at: Clock.now().addingTimeInterval(-86_400 * 3))
+                }),
+                (4.6, { $0.keepNote() }),
+                (6.4, { $0.openNotes() }),
             ]),
             Scene(name: "media", duration: 7, height: 220, hoverAt: 2.6, stillAt: 5.0, musicAt: 0.5, steps: []),
             Scene(name: "dance", duration: 9.5, height: 300, hoverAt: 0.6, stillAt: 4.5, musicAt: 0.2, steps: []),
