@@ -5,7 +5,7 @@ Each animation with the Claude Code hook that triggers it (Codex sends the same 
 
 [Thinking](#thinking) · [Working](#working) · [Task progress](#task-progress) · [Needs you](#needs-you) · [Done](#done) · [Error](#error) ·
 [Compacting](#compacting) · [Unseen](#unseen) · [All sessions](#all-sessions-hover) · [Codex & Cursor](#codex--cursor) · [Usage](#usage-limits) · [Music](#music) · [Back to music](#back-to-music) ·
-[Nosy](#nosy) · [Level up](#level-up) · [Earned wardrobe](#earned-wardrobe) · [Reply](#reply-from-the-notch) · [Next prompt](#next-prompt) · [Shelf & AirDrop](#shelf--airdrop) · [Meeting](#meeting) · [Focus](#focus-timer) · [Clock](#clock) ·
+[Nosy](#nosy) · [Level up](#level-up) · [Earned wardrobe](#earned-wardrobe) · [Reply](#reply-from-the-notch) · [Next prompt](#next-prompt) · [Notes](#notes) · [Shelf & AirDrop](#shelf--airdrop) · [Meeting](#meeting) · [Focus](#focus-timer) · [Clock](#clock) ·
 [Charging](#charging) · [AirPods](#airpods) · [Full run](#full-run)
 
 ## Thinking
@@ -222,6 +222,15 @@ The conversation from the session's transcript, refreshed while open, and a repl
 
 The reply field turns into "Next prompt for when Claude is done…". Up to three prompts wait in line, each with an ✕ to take it back, and one goes out every
 time a turn ends. It waits until you stop typing and skips a locked screen, and afterwards you're back in the app you were in.
+
+## Notes
+
+<img src="gifs/note.gif" alt="Notes" width="560">
+
+**Trigger:** typing while the notch is open
+
+The first letter folds the hover view into a single line. Return keeps the note and it shrinks into the camera, Esc drops it, Tab
+changes the project. Moving away or clicking elsewhere keeps it too. The latest note sits in the hover view; a click opens all of them.
 
 ## Shelf & AirDrop
 
